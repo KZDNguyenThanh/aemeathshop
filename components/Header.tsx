@@ -2,6 +2,9 @@ import Container from "./Container";
 import React from "react";
 import Logo from "./Logo";
 import HeaderMenu from "./HeaderMenu";
+import SearchBar from "./SearchBar";
+import Carticon from "./Carticon";
+import FavoriteButton from "./FavoriteButton";
 
 const Header = () => {
   return (
@@ -9,7 +12,11 @@ const Header = () => {
       <Container className="flex items-center justify-between">
         <Logo />
         <HeaderMenu />
-        <div>Others</div>
+        <div className="w-auto md:1/3 flex items-center justify-end gap-5">
+          <SearchBar />
+          <Carticon />
+          <FavoriteButton />
+        </div>
       </Container>
     </header>
   );

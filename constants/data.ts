@@ -1,9 +1,7 @@
-import { title } from "process";
-
-export const headerData = [ 
+export const headerData = [
     { title: "Home", href: "/" },
     { title: "Shop", href: "/shop" },
-    { title: "Blog", href: "/about" },
+    { title: "Blog", href: "/blog" },
     { title: "Contact", href: "/contact" },
-    {title: "Hot Deals", href: "/deal"}
+    { title: "Hot Deals", href: "/deal" },
 ];
