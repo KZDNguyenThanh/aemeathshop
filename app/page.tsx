@@ -4,7 +4,7 @@ import React from "react";
 
 const Home = () => {
   return (
-    <Container className="p-10 bg-shop-light-pink">
+    <Container className="p-10 bg-soft-pink">
       <h2 className="text-xl font-semibold">Home</h2>
       <p>
         Lorem ipsum dolor sit amet consectetur adipisicing elit. Aut in fugiat

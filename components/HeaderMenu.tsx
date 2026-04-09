@@ -12,14 +12,14 @@ const HeaderMenu = () => {
         <Link
           key={item?.title}
           href={item?.href}
-          className={`hover:text-shop-dark-green hoverEffect relative group ${pathname === item?.href && "text-shop-dark-green"}`}
+          className={`hover:text-deep-pink hoverEffect relative group ${pathname === item?.href && "text-deep-pink"}`}
         >
           {item?.title}
           <span
-            className={`absolute -bottom-0.5 left-1/2 w-0 h-0.5 bg-shop-light-green group-hover:w-1/2 hoverEffect group-hover:left-0 ${pathname === item?.href && "w-1/2"}`}
+            className={`absolute -bottom-0.5 left-1/2 w-0 h-0.5 bg-soft-pink group-hover:w-1/2 hoverEffect group-hover:left-0 ${pathname === item?.href && "w-1/2"}`}
           />
           <span
-            className={`absolute -bottom-0.5 right-1/2 w-0 h-0.5 bg-shop-light-green group-hover:w-1/2 hoverEffect group-hover:right-0 ${pathname === item?.href && "w-1/2"}`}
+            className={`absolute -bottom-0.5 right-1/2 w-0 h-0.5 bg-soft-pink group-hover:w-1/2 hoverEffect group-hover:right-0 ${pathname === item?.href && "w-1/2"}`}
           />
         </Link>
       ))}
