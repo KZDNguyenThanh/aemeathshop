@@ -1,6 +1,6 @@
-import React from "react";
-import Link from "next/link";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
+import React from "react";
 
 const Logo = ({
   className,
@@ -10,21 +10,21 @@ const Logo = ({
   spanDesign?: string;
 }) => {
   return (
-    <Link href={"/"}>
+    <Link href={"/"} className="inline-flex">
       <h2
         className={cn(
-          "text-2xl text-deep-pink font-black tracking-wider uppercase hover:text-cyan hoverEffect group font-sans ",
-          spanDesign,
+          "text-2xl text-shop_dark_green font-black tracking-wider uppercase hover:text-shop_light_green hoverEffect group font-sans",
+          className,
         )}
       >
-        Aemeath's{" "}
+        AMT
         <span
           className={cn(
-            "text-cyan group-hover:text-deep-pink hoverEffect",
+            "text-shop_light_green group-hover:text-shop_dark_green hoverEffect",
             spanDesign,
           )}
         >
-          Little Coffee Shop
+          shop
         </span>
       </h2>
     </Link>

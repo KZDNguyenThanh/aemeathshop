@@ -1,6 +1,6 @@
 "use client";
-import React, { useState } from "react";
 import { AlignLeft } from "lucide-react";
+import React, { useState } from "react";
 import SideMenu from "./SideMenu";
 
 const MobileMenu = () => {
@@ -8,7 +8,7 @@ const MobileMenu = () => {
   return (
     <>
       <button onClick={() => setIsSidebarOpen(!isSidebarOpen)}>
-        <AlignLeft className="hover:text-black hoverEffect md:hidden hover:cursor-pointer" />
+        <AlignLeft className="hover:text-darkColor hoverEffect md:hidden hover:cursor-pointer" />
       </button>
       <div className="md:hidden">
         <SideMenu
