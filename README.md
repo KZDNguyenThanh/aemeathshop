@@ -4,9 +4,22 @@
 
 ## 1) Yêu cầu môi trường
 
-- **Node.js**: `>= 20`
+- **Node.js**: `22.20.x`
 - **npm**: `>= 10`
 - **PostgreSQL**: `>= 14`
+
+Nếu bạn đang dùng `nvm-windows`, chuyển đúng version trước khi chạy dự án:
+
+```powershell
+nvm install 22.20.0
+nvm use 22.20.0
+```
+
+Kiểm tra lại:
+
+```powershell
+node -v
+```
 
 Kiểm tra nhanh:
 

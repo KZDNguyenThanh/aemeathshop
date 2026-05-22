@@ -1,13 +1,14 @@
 import type { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import { prisma } from "@/lib/prisma";
+import { getAuthSecret } from "@/lib/auth/secret";
 
 function oauthPasswordPlaceholder() {
   return `oauth-google-${crypto.randomUUID()}`;
 }
 
 export const authOptions: NextAuthOptions = {
-  secret: process.env.AUTH_SECRET || process.env.AUTH_JWT_SECRET,
+  secret: getAuthSecret(),
   session: {
     strategy: "jwt",
   },

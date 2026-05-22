@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { AUTH_COOKIE_NAME } from "@/lib/auth/constants";
 import { verifyAuthToken } from "@/lib/auth/jwt";
 import { getToken } from "next-auth/jwt";
+import { getAuthSecret } from "@/lib/auth/secret";
 
 const protectedRoutes = ["/orders", "/wishlist", "/cart", "/admin"];
 
@@ -32,7 +33,7 @@ export default async function middleware(request: NextRequest) {
 
   const oauthToken = await getToken({
     req: request,
-    secret: process.env.AUTH_SECRET,
+    secret: getAuthSecret(),
   });
 
   if (oauthToken) {

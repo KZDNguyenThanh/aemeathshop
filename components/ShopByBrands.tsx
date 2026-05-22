@@ -23,8 +23,8 @@ const extraData = [
     icon: <Headset size={45} />,
   },
   {
-    title: "Money Back guarantee",
-    description: "Quality checked by our team",
+    title: "Money Back Guarantee",
+    description: "",
     icon: <ShieldCheck size={45} />,
   },
 ];
