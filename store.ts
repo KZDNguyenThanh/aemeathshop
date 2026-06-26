@@ -1,15 +1,15 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { Product } from "./sanity.types";
+import type { ProductDTO } from "@/lib/types";
 
 export interface CartItem {
-  product: Product;
+  product: ProductDTO;
   quantity: number;
 }
 
 interface StoreState {
   items: CartItem[];
-  addItem: (product: Product) => void;
+  addItem: (product: ProductDTO) => void;
   removeItem: (productId: string) => void;
   deleteCartProduct: (productId: string) => void;
   resetCart: () => void;
@@ -18,8 +18,8 @@ interface StoreState {
   getItemCount: (productId: string) => number;
   getGroupedItems: () => CartItem[];
   //   // favorite
-  favoriteProduct: Product[];
-  addToFavorite: (product: Product) => Promise<void>;
+  favoriteProduct: ProductDTO[];
+  addToFavorite: (product: ProductDTO) => Promise<void>;
   removeFromFavorite: (productId: string) => void;
   resetFavorite: () => void;
 }
@@ -32,12 +32,12 @@ const useStore = create<StoreState>()(
       addItem: (product) =>
         set((state) => {
           const existingItem = state.items.find(
-            (item) => item.product._id === product._id
+            (item) => item.product.id === product.id
           );
           if (existingItem) {
             return {
               items: state.items.map((item) =>
-                item.product._id === product._id
+                item.product.id === product.id
                   ? { ...item, quantity: item.quantity + 1 }
                   : item
               ),
@@ -49,7 +49,7 @@ const useStore = create<StoreState>()(
       removeItem: (productId) =>
         set((state) => ({
           items: state.items.reduce((acc, item) => {
-            if (item.product._id === productId) {
+            if (item.product.id === productId) {
               if (item.quantity > 1) {
                 acc.push({ ...item, quantity: item.quantity - 1 });
               }
@@ -62,7 +62,7 @@ const useStore = create<StoreState>()(
       deleteCartProduct: (productId) =>
         set((state) => ({
           items: state.items.filter(
-            ({ product }) => product?._id !== productId
+            ({ product }) => product?.id !== productId
           ),
         })),
       resetCart: () => set({ items: [] }),
@@ -72,29 +72,32 @@ const useStore = create<StoreState>()(
           0
         );
       },
+      // Subtotal = the pre-discount "original" total. `price` is what the customer
+      // pays (see getTotalPrice); `discount` is a percentage used to surface a
+      // higher struck-through original, so the original unit price is price * (1 + d/100).
       getSubTotalPrice: () => {
         return get().items.reduce((total, item) => {
           const price = item.product.price ?? 0;
-          const discount = ((item.product.discount ?? 0) * price) / 100;
-          const discountedPrice = price + discount;
-          return total + discountedPrice * item.quantity;
+          const markup = ((item.product.discount ?? 0) * price) / 100;
+          const originalPrice = price + markup;
+          return total + originalPrice * item.quantity;
         }, 0);
       },
       getItemCount: (productId) => {
-        const item = get().items.find((item) => item.product._id === productId);
+        const item = get().items.find((item) => item.product.id === productId);
         return item ? item.quantity : 0;
       },
       getGroupedItems: () => get().items,
-      addToFavorite: (product: Product) => {
+      addToFavorite: (product: ProductDTO) => {
         return new Promise<void>((resolve) => {
           set((state: StoreState) => {
             const isFavorite = state.favoriteProduct.some(
-              (item) => item._id === product._id
+              (item) => item.id === product.id
             );
             return {
               favoriteProduct: isFavorite
                 ? state.favoriteProduct.filter(
-                    (item) => item._id !== product._id
+                    (item) => item.id !== product.id
                   )
                 : [...state.favoriteProduct, { ...product }],
             };
@@ -105,7 +108,7 @@ const useStore = create<StoreState>()(
       removeFromFavorite: (productId: string) => {
         set((state: StoreState) => ({
           favoriteProduct: state.favoriteProduct.filter(
-            (item) => item?._id !== productId
+            (item) => item?.id !== productId
           ),
         }));
       },

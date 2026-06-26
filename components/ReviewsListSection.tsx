@@ -88,7 +88,7 @@ const ReviewsListSection = ({ reviews }: { reviews: ReviewItem[] }) => {
 
       {visibleReviews.length === 0 ? (
         <p className="text-sm text-gray-500">
-          Nhấn "Hiện thêm đánh giá" để xem đánh giá.
+          Nhấn &ldquo;Hiện thêm đánh giá&rdquo; để xem đánh giá.
         </p>
       ) : (
         <div className="space-y-3">

@@ -4,7 +4,7 @@ import {
   getProductsByCategorySlug,
   getProductsByFilters,
 } from "@/lib/repositories/commerce.repository";
-import { mapLegacyAddress, mapLegacyProduct } from "@/lib/legacy-mappers";
+import { toAddressDTO } from "@/lib/mappers";
 
 export async function POST(req: Request) {
   try {
@@ -21,13 +21,13 @@ export async function POST(req: Request) {
         orderBy: { updatedAt: "desc" },
       });
       return NextResponse.json({
-        data: addresses.map(mapLegacyAddress),
+        data: addresses.map(toAddressDTO),
       });
     }
 
     if (typeof params.categorySlug === "string") {
       const products = await getProductsByCategorySlug(params.categorySlug);
-      return NextResponse.json({ data: products.map(mapLegacyProduct) });
+      return NextResponse.json({ data: products });
     }
 
     if (
@@ -37,12 +37,18 @@ export async function POST(req: Request) {
       Object.prototype.hasOwnProperty.call(params, "maxPrice")
     ) {
       const products = await getProductsByFilters({
-        selectedCategory: params.selectedCategory,
-        selectedBrand: params.selectedBrand,
+        selectedCategory:
+          typeof params.selectedCategory === "string"
+            ? params.selectedCategory
+            : null,
+        selectedBrand:
+          typeof params.selectedBrand === "string"
+            ? params.selectedBrand
+            : null,
         minPrice: Number(params.minPrice ?? 0),
         maxPrice: Number(params.maxPrice ?? 10_000_000_000),
       });
-      return NextResponse.json({ data: products.map(mapLegacyProduct) });
+      return NextResponse.json({ data: products });
     }
 
     return NextResponse.json({ data: [] });

@@ -6,10 +6,10 @@ import Container from "./Container";
 import { Heart, X } from "lucide-react";
 import { Button } from "./ui/button";
 import Link from "next/link";
-import { Product } from "@/sanity.types";
+import type { ProductDTO } from "@/lib/types";
 import toast from "react-hot-toast";
 import Image from "next/image";
-import { urlFor } from "@/lib/data/image";
+import { getImageUrl } from "@/lib/image";
 import PriceFormatter from "./PriceFormatter";
 import AddToCartButton from "./AddToCartButton";
 
@@ -22,11 +22,11 @@ const WishListProducts = () => {
 
   const handleResetWishlist = () => {
     const confirmReset = window.confirm(
-      "Are you sure you want to reset your wishlist?",
+      "Bạn có chắc muốn xóa toàn bộ danh sách yêu thích?",
     );
     if (confirmReset) {
       resetFavorite();
-      toast.success("Wishlist reset successfully");
+      toast.success("Đã xóa danh sách yêu thích!");
     }
   };
 
@@ -38,37 +38,39 @@ const WishListProducts = () => {
             <table className="w-full border-collapse">
               <thead className="border-b">
                 <tr className="bg-black/5">
-                  <th className="p-2 text-left">Image</th>
+                  <th className="p-2 text-left">Ảnh</th>
                   <th className="p-2 text-left hidden md:table-cell">
-                    Category
+                    Danh mục
                   </th>
-                  <th className="p-2 text-left hidden md:table-cell">Type</th>
-                  <th className="p-2 text-left hidden md:table-cell">Status</th>
-                  <th className="p-2 text-left">Price</th>
-                  <th className="p-2 text-center md:text-left">Action</th>
+                  <th className="p-2 text-left hidden md:table-cell">Loại</th>
+                  <th className="p-2 text-left hidden md:table-cell">
+                    Trạng thái
+                  </th>
+                  <th className="p-2 text-left">Giá</th>
+                  <th className="p-2 text-center md:text-left">Thao tác</th>
                 </tr>
               </thead>
               <tbody>
                 {favoriteProduct
                   ?.slice(0, visibleProducts)
-                  ?.map((product: Product) => (
-                    <tr key={product?._id} className="border-b">
+                  ?.map((product: ProductDTO) => (
+                    <tr key={product?.id} className="border-b">
                       <td className="px-2 py-4 flex items-center gap-2">
                         <X
                           onClick={() => {
-                            removeFromFavorite(product?._id);
-                            toast.success("Product removed from wishlist");
+                            removeFromFavorite(product?.id);
+                            toast.success("Đã xóa khỏi yêu thích");
                           }}
                           size={18}
                           className="hover:text-red-600 hover:cursor-pointer hoverEffect"
                         />
                         {product?.images && (
                           <Link
-                            href={`/product/${product?.slug?.current}`}
+                            href={`/product/${product?.slug}`}
                             className="border rounded-md group hidden md:inline-flex"
                           >
                             <Image
-                              src={urlFor(product?.images[0]).url()}
+                              src={getImageUrl(product?.images[0])}
                               alt={"product image"}
                               width={80}
                               height={80}
@@ -81,25 +83,25 @@ const WishListProducts = () => {
                       <td className="p-2 capitalize hidden md:table-cell">
                         {product?.categories && (
                           <p className="uppercase line-clamp-1 text-xs font-medium">
-                            {product.categories.map((cat) => cat).join(", ")}
+                            {product.categories
+                              .map((cat) => cat.title)
+                              .join(", ")}
                           </p>
                         )}
                       </td>
                       <td className="p-2 capitalize hidden md:table-cell">
                         {product?.categories?.length
-                          ? product.categories.join(", ")
+                          ? product.categories.map((cat) => cat.title).join(", ")
                           : "Others"}
                       </td>
                       <td
                         className={`p-2 w-24 ${
-                          (product?.stock as number) > 0
+                          product?.stock > 0
                             ? "text-green-600"
                             : "text-red-600"
                         } font-medium text-sm hidden md:table-cell`}
                       >
-                        {(product?.stock as number) > 0
-                          ? "In Stock"
-                          : "Out of Stock"}
+                        {product?.stock > 0 ? "Còn hàng" : "Hết hàng"}
                       </td>
                       <td className="p-2">
                         <PriceFormatter amount={product?.price} />
@@ -116,7 +118,7 @@ const WishListProducts = () => {
             {visibleProducts < favoriteProduct?.length && (
               <div className="my-5">
                 <Button variant="outline" onClick={loadMore}>
-                  Load More
+                  Xem thêm
                 </Button>
               </div>
             )}
@@ -126,7 +128,7 @@ const WishListProducts = () => {
                   onClick={() => setVisibleProducts(10)}
                   variant="outline"
                 >
-                  Load Less
+                  Thu gọn
                 </Button>
               </div>
             )}
@@ -138,7 +140,7 @@ const WishListProducts = () => {
               variant="destructive"
               size="lg"
             >
-              Reset Wishlist
+              Xóa yêu thích
             </Button>
           )}
         </>
@@ -153,14 +155,14 @@ const WishListProducts = () => {
           </div>
           <div className="space-y-2">
             <h2 className="text-2xl font-semibold tracking-tight">
-              Your wishlist is empty
+              Danh sách yêu thích trống
             </h2>
             <p className="text-sm text-muted-foreground">
-              Items added to your wishlist will appear here
+              Sản phẩm bạn thêm vào yêu thích sẽ hiển thị ở đây
             </p>
           </div>
           <Button asChild>
-            <Link href="/shop">Continue Shopping</Link>
+            <Link href="/shop">Tiếp tục mua sắm</Link>
           </Button>
         </div>
       )}

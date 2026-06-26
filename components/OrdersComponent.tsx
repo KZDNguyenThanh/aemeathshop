@@ -1,6 +1,6 @@
 "use client";
 
-import { MY_ORDERS_QUERYResult } from "@/sanity.types";
+import type { OrderDTO } from "@/lib/types";
 import { TableBody, TableCell, TableRow } from "./ui/table";
 import {
   Tooltip,
@@ -15,12 +15,10 @@ import { useState } from "react";
 import OrderDetailDialog from "./OrderDetailDialog";
 import toast from "react-hot-toast";
 
-const OrdersComponent = ({ orders }: { orders: MY_ORDERS_QUERYResult }) => {
-  const [selectedOrder, setSelectedOrder] = useState<
-    MY_ORDERS_QUERYResult[number] | null
-  >(null);
+const OrdersComponent = ({ orders }: { orders: OrderDTO[] }) => {
+  const [selectedOrder, setSelectedOrder] = useState<OrderDTO | null>(null);
   const handleDelete = () => {
-    toast.error("Delete method applied for Admin");
+    toast.error("Chức năng xóa chỉ dành cho Admin");
   };
   return (
     <>
@@ -87,7 +85,7 @@ const OrdersComponent = ({ orders }: { orders: MY_ORDERS_QUERYResult }) => {
                 </TableRow>
               </TooltipTrigger>
               <TooltipContent>
-                <p>Click to see order details</p>
+                <p>Bấm để xem chi tiết đơn hàng</p>
               </TooltipContent>
             </Tooltip>
           ))}

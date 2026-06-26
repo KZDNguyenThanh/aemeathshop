@@ -1,5 +1,7 @@
 import { ProductStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { toBrandDTO, toOrderDTO, toProductDTO } from "@/lib/mappers";
+import type { BrandDTO, OrderDTO, ProductDTO } from "@/lib/types";
 
 const hasDatabaseUrl = Boolean(process.env.DATABASE_URL);
 
@@ -14,25 +16,28 @@ async function withDatabase<T>(
   return operation();
 }
 
-export async function getDealProducts() {
-  return withDatabase(
+const productListInclude = {
+  categories: { include: { category: true } },
+  brand: true,
+  images: { orderBy: { position: "asc" } },
+  reviews: { select: { rating: true } },
+} as const;
+
+export async function getDealProducts(): Promise<ProductDTO[]> {
+  const rows = await withDatabase(
     () =>
       prisma.product.findMany({
         where: { status: ProductStatus.HOT },
         orderBy: { name: "asc" },
-        include: {
-          categories: { include: { category: true } },
-          brand: true,
-          images: { orderBy: { position: "asc" } },
-          reviews: { select: { rating: true } },
-        },
+        include: productListInclude,
       }),
     [],
   );
+  return rows.map(toProductDTO);
 }
 
-export async function getProductBySlug(slug: string) {
-  return withDatabase(
+export async function getProductBySlug(slug: string): Promise<ProductDTO | null> {
+  const row = await withDatabase(
     () =>
       prisma.product.findUnique({
         where: { slug },
@@ -55,21 +60,24 @@ export async function getProductBySlug(slug: string) {
       }),
     null,
   );
+  return row ? toProductDTO(row) : null;
 }
 
-export async function getBrandByProductSlug(slug: string) {
+export async function getBrandByProductSlug(
+  slug: string,
+): Promise<BrandDTO | null> {
   return withDatabase(async () => {
     const product = await prisma.product.findUnique({
       where: { slug },
       include: { brand: true },
     });
 
-    return product?.brand ?? null;
+    return product?.brand ? toBrandDTO(product.brand) : null;
   }, null);
 }
 
-export async function getMyOrders(userId: string) {
-  return withDatabase(
+export async function getMyOrders(userId: string): Promise<OrderDTO[]> {
+  const rows = await withDatabase(
     () =>
       prisma.order.findMany({
         where: { userId },
@@ -92,6 +100,7 @@ export async function getMyOrders(userId: string) {
       }),
     [],
   );
+  return rows.map(toOrderDTO);
 }
 
 export async function getProductsByFilters(params: {
@@ -99,7 +108,7 @@ export async function getProductsByFilters(params: {
   selectedBrand?: string | null;
   minPrice?: number;
   maxPrice?: number;
-}) {
+}): Promise<ProductDTO[]> {
   const {
     selectedCategory,
     selectedBrand,
@@ -107,7 +116,7 @@ export async function getProductsByFilters(params: {
     maxPrice = 10_000_000_000,
   } = params;
 
-  return withDatabase(
+  const rows = await withDatabase(
     () =>
       prisma.product.findMany({
         where: {
@@ -135,19 +144,17 @@ export async function getProductsByFilters(params: {
             : {}),
         },
         orderBy: { name: "asc" },
-        include: {
-          categories: { include: { category: true } },
-          brand: true,
-          images: { orderBy: { position: "asc" } },
-          reviews: { select: { rating: true } },
-        },
+        include: productListInclude,
       }),
     [],
   );
+  return rows.map(toProductDTO);
 }
 
-export async function getProductsByCategorySlug(categorySlug: string) {
-  return withDatabase(
+export async function getProductsByCategorySlug(
+  categorySlug: string,
+): Promise<ProductDTO[]> {
+  const rows = await withDatabase(
     () =>
       prisma.product.findMany({
         where: {
@@ -160,19 +167,17 @@ export async function getProductsByCategorySlug(categorySlug: string) {
           },
         },
         orderBy: { name: "asc" },
-        include: {
-          categories: { include: { category: true } },
-          brand: true,
-          images: { orderBy: { position: "asc" } },
-          reviews: { select: { rating: true } },
-        },
+        include: productListInclude,
       }),
     [],
   );
+  return rows.map(toProductDTO);
 }
 
-export async function getProductsByBrandSlug(brandSlug: string) {
-  return withDatabase(
+export async function getProductsByBrandSlug(
+  brandSlug: string,
+): Promise<ProductDTO[]> {
+  const rows = await withDatabase(
     () =>
       prisma.product.findMany({
         where: {
@@ -181,13 +186,9 @@ export async function getProductsByBrandSlug(brandSlug: string) {
           },
         },
         orderBy: { name: "asc" },
-        include: {
-          categories: { include: { category: true } },
-          brand: true,
-          images: { orderBy: { position: "asc" } },
-          reviews: { select: { rating: true } },
-        },
+        include: productListInclude,
       }),
     [],
   );
+  return rows.map(toProductDTO);
 }

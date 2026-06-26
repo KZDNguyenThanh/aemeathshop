@@ -25,12 +25,8 @@ const SingleProductPage = async ({
     return notFound();
   }
 
-  const reviewAverage = Number(
-    (product as { reviewAverage?: number })?.reviewAverage ?? 0,
-  );
-  const reviewCount = Number(
-    (product as { reviewCount?: number })?.reviewCount ?? 0,
-  );
+  const reviewAverage = Number(product?.reviewAverage ?? 0);
+  const reviewCount = Number(product?.reviewCount ?? 0);
   const filledStars = Math.max(0, Math.min(5, Math.round(reviewAverage)));
 
   return (
@@ -67,7 +63,7 @@ const SingleProductPage = async ({
           <p
             className={`px-4 py-1.5 text-sm text-center inline-block font-semibold rounded-lg ${product?.stock === 0 ? "bg-red-100 text-red-600" : "text-green-600 bg-green-100"}`}
           >
-            {(product?.stock as number) > 0 ? "In Stock" : "Out of Stock"}
+            {product?.stock > 0 ? "Còn hàng" : "Hết hàng"}
           </p>
         </div>
         <div className="flex items-center gap-2.5 lg:gap-3">
@@ -79,19 +75,19 @@ const SingleProductPage = async ({
         <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-b-gray-200 py-5 -mt-2">
           <div className="flex items-center gap-2 text-sm text-black hover:text-red-600 hoverEffect">
             <RxBorderSplit className="text-lg" />
-            <p>Compare color</p>
+            <p>So sánh màu</p>
           </div>
           <div className="flex items-center gap-2 text-sm text-black hover:text-red-600 hoverEffect">
             <FaRegQuestionCircle className="text-lg" />
-            <p>Ask a question</p>
+            <p>Đặt câu hỏi</p>
           </div>
           <div className="flex items-center gap-2 text-sm text-black hover:text-red-600 hoverEffect">
             <TbTruckDelivery className="text-lg" />
-            <p>Delivery & Return</p>
+            <p>Giao hàng & Đổi trả</p>
           </div>
           <div className="flex items-center gap-2 text-sm text-black hover:text-red-600 hoverEffect">
             <FiShare2 className="text-lg" />
-            <p>Share</p>
+            <p>Chia sẻ</p>
           </div>
         </div>
       </div>

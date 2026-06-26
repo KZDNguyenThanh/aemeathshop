@@ -1,5 +1,5 @@
-import { Product } from "@/sanity.types";
-import { urlFor } from "@/lib/data/image";
+import type { ProductDTO } from "@/lib/types";
+import { getImageUrl } from "@/lib/image";
 import Image from "next/image";
 import React from "react";
 import Link from "next/link";
@@ -9,28 +9,24 @@ import Title from "./Title";
 import ProductSideMenu from "./ProductSideMenu";
 import AddToCartButton from "./AddToCartButton";
 
-const ProductCard = ({ product }: { product: Product }) => {
+const ProductCard = ({ product }: { product: ProductDTO }) => {
   const productStatus = (product?.status || "").toLowerCase();
-  const reviewAverage = Number(
-    (product as Product & { reviewAverage?: number }).reviewAverage ?? 0,
-  );
-  const reviewCount = Number(
-    (product as Product & { reviewCount?: number }).reviewCount ?? 0,
-  );
+  const reviewAverage = Number(product?.reviewAverage ?? 0);
+  const reviewCount = Number(product?.reviewCount ?? 0);
   const filledStars = Math.max(0, Math.min(5, Math.round(reviewAverage)));
 
   const statusStyles: Record<string, { label: string; className: string }> = {
     sale: {
-      label: "SALE",
-      className: "bg-rose-600 text-white border-rose-300/60",
+      label: "GIẢM GIÁ",
+      className: "bg-brand-dark text-white border-brand-dark/30",
     },
     hot: {
       label: "HOT",
-      className: "bg-orange-500 text-white border-orange-200/60",
+      className: "bg-brand text-white border-brand/30",
     },
     new: {
-      label: "NEW ARRIVAL",
-      className: "bg-emerald-600 text-white border-emerald-200/60",
+      label: "HÀNG MỚI",
+      className: "bg-brand-soft text-brand-dark border-brand/30",
     },
   };
 
@@ -40,9 +36,9 @@ const ProductCard = ({ product }: { product: Product }) => {
     <div className="text-sm border-[1px] rounded-md border-darkBlue/20 group bg-white">
       <div className="relative group overflow-hidden bg-shop_light_bg">
         {product?.images && (
-          <Link href={`/product/${product?.slug?.current}`}>
+          <Link href={`/product/${product?.slug}`}>
             <Image
-              src={urlFor(product.images[0]).url()}
+              src={getImageUrl(product.images[0])}
               alt="productImage"
               width={500}
               height={500}
@@ -64,7 +60,7 @@ const ProductCard = ({ product }: { product: Product }) => {
       <div className="p-3 flex flex-col gap-2">
         {product?.categories && (
           <p className="uppercase line-clamp-1 text-xs font-medium text-lightText">
-            {product.categories.map((cat) => cat).join(", ")}
+            {product.categories.map((cat) => cat.title).join(", ")}
           </p>
         )}
         <Title className="text-sm line-clamp-1">{product?.name}</Title>
@@ -82,21 +78,17 @@ const ProductCard = ({ product }: { product: Product }) => {
             ))}
           </div>
           <p className="text-lightText text-xs tracking-wide">
-            {reviewCount === 0
-              ? "No Reviews"
-              : `${reviewCount} Review${reviewCount === 1 ? "" : "s"}`}
+            {reviewCount === 0 ? "Chưa có đánh giá" : `${reviewCount} đánh giá`}
           </p>
         </div>
 
-        {(product?.stock as number) > 0 ? (
+        {product?.stock > 0 ? (
           <div className="flex items-center gap-2.5">
-            <p className="font-medium">In Stock</p>
-            <p className="text-shop_dark_green/80 font-semibold">
-              {product?.stock}
-            </p>
+            <p className="font-medium">Còn hàng</p>
+            <p className="text-brand-dark/80 font-semibold">{product?.stock}</p>
           </div>
         ) : (
-          <p className="font-medium text-red-600">unavailable</p>
+          <p className="font-medium text-red-600">Hết hàng</p>
         )}
 
         <PriceView

@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { Address } from "@/sanity.types";
+import type { AddressDTO } from "@/lib/types";
 import { CartItem } from "@/store";
 
 export interface Metadata {
@@ -9,7 +9,7 @@ export interface Metadata {
   customerName: string;
   customerEmail: string;
   userId?: string;
-  address?: Address | null;
+  address?: AddressDTO | null;
 }
 
 export interface GroupedCartItems {
@@ -27,19 +27,10 @@ export async function createCheckoutSession(
     }
 
     const normalizedEmail = metadata.customerEmail.trim().toLowerCase();
-    const subtotal = items.reduce((sum, item) => {
-      const price = Number(item.product?.price || 0);
-      return sum + price * item.quantity;
-    }, 0);
-    const discountAmount = items.reduce((sum, item) => {
-      const discount = Number(item.product?.discount || 0);
-      return sum + discount * item.quantity;
-    }, 0);
-    const totalAmount = Math.max(subtotal - discountAmount, 0);
 
     const resolvedItems = await Promise.all(
       items.map(async (item) => {
-        const productSlug = item.product?.slug?.current;
+        const productSlug = item.product?.slug;
         const productName = item.product?.name || "Unknown Product";
 
         const product =
@@ -58,15 +49,35 @@ export async function createCheckoutSession(
         }
 
         const unitPrice = Number(product.price);
+        const discountPercent = Number(product.discount) || 0;
         return {
           productId: product.id,
           productName: product.name,
           unitPrice,
+          discountPercent,
           quantity: item.quantity,
           lineTotal: unitPrice * item.quantity,
         };
       }),
     );
+
+    // Pricing model: `price` is what the customer actually pays; `discount` is a
+    // percentage used only to surface a higher struck-through original price.
+    // So the payable total is the sum of line totals, the subtotal is the implied
+    // pre-discount original, and the discount amount is the difference. All values
+    // are whole VND.
+    const totalAmount = resolvedItems.reduce(
+      (sum, item) => sum + item.lineTotal,
+      0,
+    );
+    const subtotal = Math.round(
+      resolvedItems.reduce(
+        (sum, item) =>
+          sum + item.unitPrice * (1 + item.discountPercent / 100) * item.quantity,
+        0,
+      ),
+    );
+    const discountAmount = Math.max(subtotal - totalAmount, 0);
 
     await prisma.$transaction(async (transaction) => {
       let addressId: string | undefined;
@@ -96,19 +107,27 @@ export async function createCheckoutSession(
           subtotal,
           discountAmount,
           totalAmount,
-          currency: "USD",
+          currency: "VND",
           status: "PENDING",
           paymentStatus: "PENDING",
           paymentProvider: "MOCK",
           items: {
-            create: resolvedItems,
+            create: resolvedItems.map(
+              ({ productId, productName, unitPrice, quantity, lineTotal }) => ({
+                productId,
+                productName,
+                unitPrice,
+                quantity,
+                lineTotal,
+              }),
+            ),
           },
           payments: {
             create: {
               provider: "MOCK",
               status: "PENDING",
               amount: totalAmount,
-              currency: "USD",
+              currency: "VND",
               metadata: {
                 source: "internal-checkout",
                 futurePaymentIntegrationReady: true,

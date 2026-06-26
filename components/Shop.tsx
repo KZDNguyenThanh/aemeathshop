@@ -1,5 +1,5 @@
 "use client";
-import { BRANDS_QUERYResult, Category, Product } from "@/sanity.types";
+import type { BrandDTO, CategoryDTO, ProductDTO } from "@/lib/types";
 import React, { useCallback, useEffect, useState } from "react";
 import Container from "./Container";
 import Title from "./Title";
@@ -13,14 +13,14 @@ import NoProductAvailable from "./NoProductAvailable";
 import ProductCard from "./ProductCard";
 
 interface Props {
-  categories: Category[];
-  brands: BRANDS_QUERYResult;
+  categories: CategoryDTO[];
+  brands: BrandDTO[];
 }
 const Shop = ({ categories, brands }: Props) => {
   const searchParams = useSearchParams();
   const brandParams = searchParams?.get("brand");
   const categoryParams = searchParams?.get("category");
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<ProductDTO[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(
     categoryParams || null,
@@ -55,7 +55,7 @@ const Shop = ({ categories, brands }: Props) => {
         minPrice,
         maxPrice,
       });
-      setProducts(data as Product[]);
+      setProducts(data as ProductDTO[]);
     } catch (error) {
       console.log("Shop product fetching Error", error);
     } finally {
@@ -72,7 +72,7 @@ const Shop = ({ categories, brands }: Props) => {
         <div className="sticky top-0 z-10 mb-5">
           <div className="flex items-center justify-between">
             <Title className="text-lg uppercase tracking-wide">
-              Get the products as your needs
+              Tìm sản phẩm theo nhu cầu của bạn
             </Title>
             {(selectedCategory !== null ||
               selectedBrand !== null ||
@@ -83,9 +83,9 @@ const Shop = ({ categories, brands }: Props) => {
                   setSelectedBrand(null);
                   setSelectedPrice(null);
                 }}
-                className="text-shop_dark_green underline text-sm mt-2 font-medium hover:text-darkRed hoverEffect"
+                className="text-brand-dark underline text-sm mt-2 font-medium hover:text-darkRed hoverEffect"
               >
-                Reset Filters
+                Xóa bộ lọc
               </button>
             )}
           </div>
@@ -111,15 +111,15 @@ const Shop = ({ categories, brands }: Props) => {
             <div className="h-[calc(100vh-160px)] overflow-y-auto pr-2 scrollbar-hide">
               {loading ? (
                 <div className="p-20 flex flex-col gap-2 items-center justify-center bg-white">
-                  <Loader2 className="w-10 h-10 text-shop_dark_green animate-spin" />
+                  <Loader2 className="w-10 h-10 text-brand-dark animate-spin" />
                   <p className="font-semibold tracking-wide text-base">
-                    Product is loading . . .
+                    Đang tải sản phẩm…
                   </p>
                 </div>
               ) : products?.length > 0 ? (
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
                   {products?.map((product) => (
-                    <ProductCard key={product?._id} product={product} />
+                    <ProductCard key={product?.id} product={product} />
                   ))}
                 </div>
               ) : (

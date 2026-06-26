@@ -1,11 +1,11 @@
-import { BRANDS_QUERYResult } from "@/sanity.types";
+import type { BrandDTO } from "@/lib/types";
 import React from "react";
 import Title from "../Title";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Label } from "../ui/label";
 
 interface Props {
-  brands: BRANDS_QUERYResult;
+  brands: BrandDTO[];
   selectedBrand?: string | null;
   setSelectedBrand: React.Dispatch<React.SetStateAction<string | null>>;
 }
@@ -13,22 +13,22 @@ interface Props {
 const BrandList = ({ brands, selectedBrand, setSelectedBrand }: Props) => {
   return (
     <div className="w-full bg-white p-5">
-      <Title className="text-base font-black">Brands</Title>
+      <Title className="text-base font-black">Thương hiệu</Title>
       <RadioGroup value={selectedBrand || ""} className="mt-2 space-y-1">
         {brands?.map((brand) => (
           <div
-            key={brand?._id}
-            onClick={() => setSelectedBrand(brand?.slug?.current as string)}
+            key={brand?.id}
+            onClick={() => setSelectedBrand(brand?.slug)}
             className="flex items-center space-x-2 hover:cursor-pointer"
           >
             <RadioGroupItem
-              value={brand?.slug?.current as string}
-              id={brand?.slug?.current}
+              value={brand?.slug}
+              id={brand?.slug}
               className="rounded-sm"
             />
             <Label
-              htmlFor={brand?.slug?.current}
-              className={`${selectedBrand === brand?.slug?.current ? "font-semibold text-shop_dark_green" : "font-normal"}`}
+              htmlFor={brand?.slug}
+              className={`${selectedBrand === brand?.slug ? "font-semibold text-shop_dark_green" : "font-normal"}`}
             >
               {brand?.title}
             </Label>
@@ -37,9 +37,9 @@ const BrandList = ({ brands, selectedBrand, setSelectedBrand }: Props) => {
         {selectedBrand && (
           <button
             onClick={() => setSelectedBrand(null)}
-            className="text-sm font-medium mt-2 underline underline-offset-2 decoration-[1px] hover:text-shop_dark_green hoverEffect text-left"
+            className="text-sm font-medium mt-2 underline underline-offset-2 decoration-[1px] hover:text-brand-dark hoverEffect text-left"
           >
-            Reset selection
+            Bỏ chọn
           </button>
         )}
       </RadioGroup>

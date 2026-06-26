@@ -1,4 +1,4 @@
-import { Product } from "@/sanity.types";
+import type { ProductDTO } from "@/lib/types";
 import useStore from "@/store";
 import React from "react";
 import { Button } from "./ui/button";
@@ -7,29 +7,29 @@ import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
 
 interface Props {
-  product: Product;
+  product: ProductDTO;
   className?: string;
 }
 const QuantityButtons = ({ product, className }: Props) => {
   const { addItem, removeItem, getItemCount } = useStore();
-  const itemCount = getItemCount(product?._id);
+  const itemCount = getItemCount(product?.id);
   const isOutOfStock = product?.stock === 0;
 
   const handleRemoveProduct = () => {
-    removeItem(product?._id);
+    removeItem(product?.id);
     if (itemCount > 1) {
-      toast.success("Quantity Decreased successfully!");
+      toast.success("Đã giảm số lượng!");
     } else {
-      toast.success(`${product?.name?.substring(0, 12)} removed successfully!`);
+      toast.success(`Đã xóa ${product?.name?.substring(0, 12)}!`);
     }
   };
 
   const handleAddToCart = () => {
-    if ((product?.stock as number) > itemCount) {
+    if (product?.stock > itemCount) {
       addItem(product);
-      toast.success("Quantity Increased successfully!");
+      toast.success("Đã tăng số lượng!");
     } else {
-      toast.error("Can not add more than available stock");
+      toast.error("Không thể thêm quá số lượng còn lại");
     }
   };
 

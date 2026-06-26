@@ -3,27 +3,27 @@ import Title from "./Title";
 import Link from "next/link";
 import { getAllBrands } from "@/lib/data/queries";
 import Image from "next/image";
-import { urlFor } from "@/lib/data/image";
+import { getImageUrl } from "@/lib/image";
 import { GitCompareArrows, Headset, ShieldCheck, Truck } from "lucide-react";
 
 const extraData = [
   {
-    title: "Free Delivery",
-    description: "Free shipping for orders over 300.000₫",
+    title: "Miễn phí giao hàng",
+    description: "Miễn phí vận chuyển cho đơn từ 300.000₫",
     icon: <Truck size={45} />,
   },
   {
-    title: "Free Return",
-    description: "Returns in 7 days if the product is damaged or wrong",
+    title: "Đổi trả miễn phí",
+    description: "Đổi trả trong 7 ngày nếu sản phẩm lỗi hoặc sai",
     icon: <GitCompareArrows size={45} />,
   },
   {
-    title: "Customer Support",
-    description: "Easily contact for repair or replacement",
+    title: "Hỗ trợ khách hàng",
+    description: "Dễ dàng liên hệ để sửa chữa hoặc thay thế",
     icon: <Headset size={45} />,
   },
   {
-    title: "Money Back Guarantee",
+    title: "Hoàn tiền đảm bảo",
     description: "",
     icon: <ShieldCheck size={45} />,
   },
@@ -34,24 +34,24 @@ const ShopByBrands = async () => {
   return (
     <div className="mb-10 lg:mb-20 bg-shop_light_bg p-5 lg:p-7 rounded-md">
       <div className="flex items-center gap-5 justify-between mb-10">
-        <Title>Shop By Brands</Title>
+        <Title>Mua theo thương hiệu</Title>
         <Link
           href={"/shop"}
-          className="text-sm font-semibold tracking-wide hover:text-shop_btn_dark_green hoverEffect"
+          className="text-sm font-semibold tracking-wide hover:text-brand hoverEffect"
         >
-          View all
+          Xem tất cả
         </Link>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2.5">
         {brands?.map((brand) => (
           <Link
-            key={brand?._id}
-            href={`/brand/${brand?.slug?.current}`}
+            key={brand?.id}
+            href={`/brand/${brand?.slug}`}
             className="bg-white w-34 h-24 flex items-center justify-center rounded-md overflow-hidden hover:shadow-lg shadow-shop_dark_green/20 hoverEffect"
           >
-            {brand?.image && (
+            {brand?.imageUrl && (
               <Image
-                src={urlFor(brand?.image).url()}
+                src={getImageUrl(brand?.imageUrl)}
                 alt="brandImage"
                 width={250}
                 height={250}

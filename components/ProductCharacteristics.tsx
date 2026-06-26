@@ -1,4 +1,4 @@
-import { Product } from "@/sanity.types";
+import type { ProductDTO } from "@/lib/types";
 import React from "react";
 import {
   Accordion,
@@ -10,15 +10,15 @@ import {
 const ProductCharacteristics = async ({
   product,
 }: {
-  product: Product | null | undefined;
+  product: ProductDTO | null | undefined;
 }) => {
   return (
     <Accordion type="single" collapsible>
       <AccordionItem value="item-1">
-        <AccordionTrigger>{product?.name}: Characteristics</AccordionTrigger>
+        <AccordionTrigger>{product?.name}: Thông số</AccordionTrigger>
         <AccordionContent>
           <p className="flex items-center justify-between">
-            Brand:{" "}
+            Thương hiệu:{" "}
             {product?.brand && (
               <span className="font-semibold tracking-wide">
                 {product.brand.title}
@@ -26,14 +26,14 @@ const ProductCharacteristics = async ({
             )}
           </p>
           <p className="flex items-center justify-between">
-            Collection:{" "}
+            Bộ sưu tập:{" "}
             <span className="font-semibold tracking-wide">2025</span>
           </p>
-          <p className="flex items-center justify-between">Type: Merch</p>
+          <p className="flex items-center justify-between">Loại: Merch</p>
           <p className="flex items-center justify-between">
-            Stock:{" "}
+            Tồn kho:{" "}
             <span className="font-semibold tracking-wide">
-              {product?.stock ? "Available" : "Out of Stock"}
+              {product?.stock ? "Còn hàng" : "Hết hàng"}
             </span>
           </p>
         </AccordionContent>

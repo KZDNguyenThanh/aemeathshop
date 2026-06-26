@@ -1,38 +1,23 @@
 "use client";
-import {
-  internalGroqTypeReferenceTo,
-  SanityImageCrop,
-  SanityImageHotspot,
-} from "@/sanity.types";
-import { urlFor } from "@/lib/data/image";
+import type { ProductImageDTO } from "@/lib/types";
+import { getImageUrl } from "@/lib/image";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import React, { useState } from "react";
 
 interface Props {
-  images?: Array<{
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
-    _key: string;
-  }>;
+  images?: ProductImageDTO[];
   isStock?: number | undefined;
 }
 
 const ImageView = ({ images = [], isStock }: Props) => {
-  const [active, setActive] = useState(images[0]);
+  const [active, setActive] = useState<ProductImageDTO | undefined>(images[0]);
 
   return (
     <div className="w-full md:w-1/2 space-y-2 md:space-y-4">
       <AnimatePresence mode="wait">
         <motion.div
-          key={active?._key}
+          key={active?.id}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -40,8 +25,8 @@ const ImageView = ({ images = [], isStock }: Props) => {
           className="w-full max-h-[550px] min-h-[450px] border border-darkColor/10 rounded-md group overflow-hidden"
         >
           <Image
-            src={urlFor(active).url()}
-            alt="productImage"
+            src={getImageUrl(active)}
+            alt={active?.alt ?? "productImage"}
             width={700}
             height={700}
             priority
@@ -52,26 +37,21 @@ const ImageView = ({ images = [], isStock }: Props) => {
         </motion.div>
       </AnimatePresence>
       <div className="grid grid-cols-6 gap-2 h-20 md:h-24">
-        {images?.map((image, index) => {
-          const thumbnailKey =
-            image?._key || image?.asset?._ref || `image-${index}`;
-
-          return (
-            <button
-              key={thumbnailKey}
-              onClick={() => setActive(image)}
-              className={`border rounded-md overflow-hidden ${active?._key === image?._key ? "border-darkColor opacity-100" : "opacity-80"}`}
-            >
-              <Image
-                src={urlFor(image).url()}
-                alt={`Thumbnail ${image._key}`}
-                width={100}
-                height={100}
-                className="w-full h-auto object-contain"
-              />
-            </button>
-          );
-        })}
+        {images?.map((image) => (
+          <button
+            key={image.id}
+            onClick={() => setActive(image)}
+            className={`border rounded-md overflow-hidden ${active?.id === image.id ? "border-darkColor opacity-100" : "opacity-80"}`}
+          >
+            <Image
+              src={getImageUrl(image)}
+              alt={image.alt ?? "thumbnail"}
+              width={100}
+              height={100}
+              className="w-full h-auto object-contain"
+            />
+          </button>
+        ))}
       </div>
     </div>
   );

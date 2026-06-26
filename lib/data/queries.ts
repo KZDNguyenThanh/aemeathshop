@@ -1,10 +1,4 @@
 import {
-  mapLegacyBrand,
-  mapLegacyCategory,
-  mapLegacyOrder,
-  mapLegacyProduct,
-} from "@/lib/legacy-mappers";
-import {
   getAllBrands as getAllBrandsRepo,
   getCategories as getCategoriesRepo,
 } from "@/lib/repositories/content.repository";
@@ -18,40 +12,36 @@ import {
 
 const getCategories = async (quantity?: number) => {
   try {
-    const data = await getCategoriesRepo(quantity);
-    return data.map(mapLegacyCategory);
+    return await getCategoriesRepo(quantity);
   } catch (error) {
-    console.log("Error fetching categories", error);
+    console.error("Error fetching categories", error);
     return [];
   }
 };
 
 const getAllBrands = async () => {
   try {
-    const data = await getAllBrandsRepo();
-    return data.map(mapLegacyBrand);
+    return await getAllBrandsRepo();
   } catch (error) {
-    console.log("Error fetching all brands:", error);
+    console.error("Error fetching all brands:", error);
     return [];
   }
 };
 
 const getDealProducts = async () => {
   try {
-    const data = await getDealProductsRepo();
-    return data.map(mapLegacyProduct);
+    return await getDealProductsRepo();
   } catch (error) {
-    console.log("Error fetching deal Products:", error);
+    console.error("Error fetching deal products:", error);
     return [];
   }
 };
 
 const getProductBySlug = async (slug: string) => {
   try {
-    const product = await getProductBySlugRepo(slug);
-    return product ? mapLegacyProduct(product) : null;
+    return await getProductBySlugRepo(slug);
   } catch (error) {
-    console.error("Error fetching product by ID:", error);
+    console.error("Error fetching product by slug:", error);
     return null;
   }
 };
@@ -62,15 +52,14 @@ const getBrand = async (slug: string) => {
     if (!brand) return null;
     return [{ brandName: brand.title }];
   } catch (error) {
-    console.error("Error fetching product by ID:", error);
+    console.error("Error fetching brand by product slug:", error);
     return null;
   }
 };
 
 const getProductsByBrandSlug = async (slug: string) => {
   try {
-    const data = await getProductsByBrandSlugRepo(slug);
-    return data.map(mapLegacyProduct);
+    return await getProductsByBrandSlugRepo(slug);
   } catch (error) {
     console.error("Error fetching products by brand slug:", error);
     return [];
@@ -79,11 +68,10 @@ const getProductsByBrandSlug = async (slug: string) => {
 
 const getMyOrders = async (userId: string) => {
   try {
-    const orders = await getMyOrdersRepo(userId);
-    return orders.map(mapLegacyOrder);
+    return await getMyOrdersRepo(userId);
   } catch (error) {
-    console.error("Error fetching product by ID:", error);
-    return null;
+    console.error("Error fetching orders:", error);
+    return [];
   }
 };
 

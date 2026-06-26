@@ -22,9 +22,9 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Address } from "@/sanity.types";
+import type { AddressDTO } from "@/lib/types";
 import { dataClient } from "@/lib/data/client";
-import { urlFor } from "@/lib/data/image";
+import { getImageUrl } from "@/lib/image";
 import useStore from "@/store";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { ShoppingBag, Trash } from "lucide-react";
@@ -44,16 +44,18 @@ const CartPage = () => {
   const [loading, setLoading] = useState(false);
   const groupedItems = useStore((state) => state.getGroupedItems());
   const { isSignedIn, user } = useAuthUser();
-  const [addresses, setAddresses] = useState<Address[] | null>(null);
-  const [selectedAddress, setSelectedAddress] = useState<Address | null>(null);
+  const [addresses, setAddresses] = useState<AddressDTO[] | null>(null);
+  const [selectedAddress, setSelectedAddress] = useState<AddressDTO | null>(
+    null,
+  );
 
   const fetchAddresses = async () => {
     setLoading(true);
     try {
       const query = `*[_type=="address"] | order(publishedAt desc)`;
-      const data = await dataClient.fetch<Address[]>(query);
+      const data = await dataClient.fetch<AddressDTO[]>(query);
       setAddresses(data);
-      const defaultAddress = data.find((addr: Address) => addr.default);
+      const defaultAddress = data.find((addr) => addr.default);
       if (defaultAddress) {
         setSelectedAddress(defaultAddress);
       } else if (data.length > 0) {
@@ -70,11 +72,11 @@ const CartPage = () => {
   }, []);
   const handleResetCart = () => {
     const confirmed = window.confirm(
-      "Are you sure you want to reset your cart?",
+      "Bạn có chắc muốn xóa toàn bộ giỏ hàng?",
     );
     if (confirmed) {
       resetCart();
-      toast.success("Cart reset successfully!");
+      toast.success("Đã xóa giỏ hàng!");
     }
   };
 
@@ -94,7 +96,7 @@ const CartPage = () => {
       }
     } catch (error) {
       console.error("Error creating order:", error);
-      toast.error("Unable to place order. Please try again.");
+      toast.error("Không thể đặt hàng. Vui lòng thử lại.");
     } finally {
       setLoading(false);
     }
@@ -107,27 +109,27 @@ const CartPage = () => {
             <>
               <div className="flex items-center gap-2 py-5">
                 <ShoppingBag className="text-darkColor" />
-                <Title>Shopping Cart</Title>
+                <Title>Giỏ hàng</Title>
               </div>
               <div className="grid lg:grid-cols-3 md:gap-8">
                 <div className="lg:col-span-2 rounded-lg">
                   <div className="border bg-white rounded-md">
                     {groupedItems?.map(({ product }) => {
-                      const itemCount = getItemCount(product?._id);
+                      const itemCount = getItemCount(product?.id);
                       return (
                         <div
-                          key={product?._id}
+                          key={product?.id}
                           className="border-b p-2.5 last:border-b-0 flex items-center justify-between gap-5"
                         >
                           <div className="flex flex-1 items-start gap-2 h-36 md:h-44">
                             {product?.images && (
                               <Link
-                                href={`/product/${product?.slug?.current}`}
+                                href={`/product/${product?.slug}`}
                                 className="border p-0.5 md:p-1 mr-2 rounded-md
                                  overflow-hidden group"
                               >
                                 <Image
-                                  src={urlFor(product?.images[0]).url()}
+                                  src={getImageUrl(product?.images[0])}
                                   alt="productImage"
                                   width={500}
                                   height={500}
@@ -142,15 +144,17 @@ const CartPage = () => {
                                   {product?.name}
                                 </h2>
                                 <p className="text-sm capitalize">
-                                  Category:{" "}
+                                  Danh mục:{" "}
                                   <span className="font-semibold">
                                     {product?.categories?.length
-                                      ? product.categories.join(", ")
-                                      : "Others"}
+                                      ? product.categories
+                                          .map((cat) => cat.title)
+                                          .join(", ")
+                                      : "Khác"}
                                   </span>
                                 </p>
                                 <p className="text-sm capitalize">
-                                  Status:{" "}
+                                  Trạng thái:{" "}
                                   <span className="font-semibold">
                                     {product?.status}
                                   </span>
@@ -166,23 +170,21 @@ const CartPage = () => {
                                       />
                                     </TooltipTrigger>
                                     <TooltipContent className="font-bold">
-                                      Add to Favorite
+                                      Thêm yêu thích
                                     </TooltipContent>
                                   </Tooltip>
                                   <Tooltip>
                                     <TooltipTrigger>
                                       <Trash
                                         onClick={() => {
-                                          deleteCartProduct(product?._id);
-                                          toast.success(
-                                            "Product deleted successfully!",
-                                          );
+                                          deleteCartProduct(product?.id);
+                                          toast.success("Đã xóa sản phẩm!");
                                         }}
                                         className="w-4 h-4 md:w-5 md:h-5 mr-1 text-gray-500 hover:text-red-600 hoverEffect"
                                       />
                                     </TooltipTrigger>
                                     <TooltipContent className="font-bold bg-red-600">
-                                      Delete product
+                                      Xóa sản phẩm
                                     </TooltipContent>
                                   </Tooltip>
                                 </TooltipProvider>
@@ -191,7 +193,7 @@ const CartPage = () => {
                           </div>
                           <div className="flex flex-col items-start justify-between h-36 md:h-44 p-0.5 md:p-1">
                             <PriceFormatter
-                              amount={(product?.price as number) * itemCount}
+                              amount={product.price * itemCount}
                               className="font-bold text-lg"
                             />
                             <QuantityButtons product={product} />
@@ -204,7 +206,7 @@ const CartPage = () => {
                       className="m-5 font-semibold"
                       variant="destructive"
                     >
-                      Reset Cart
+                      Xóa giỏ hàng
                     </Button>
                   </div>
                 </div>
@@ -212,22 +214,22 @@ const CartPage = () => {
                   <div className="lg:col-span-1">
                     <div className="hidden md:inline-block w-full bg-white p-6 rounded-lg border">
                       <h2 className="text-xl font-semibold mb-4">
-                        Order Summary
+                        Tóm tắt đơn hàng
                       </h2>
                       <div className="space-y-4">
                         <div className="flex items-center justify-between">
-                          <span>SubTotal</span>
+                          <span>Tạm tính</span>
                           <PriceFormatter amount={getSubTotalPrice()} />
                         </div>
                         <div className="flex items-center justify-between">
-                          <span>Discount</span>
+                          <span>Giảm giá</span>
                           <PriceFormatter
                             amount={getSubTotalPrice() - getTotalPrice()}
                           />
                         </div>
                         <Separator />
                         <div className="flex items-center justify-between font-semibold text-lg">
-                          <span>Total</span>
+                          <span>Tổng cộng</span>
                           <PriceFormatter
                             amount={getTotalPrice()}
                             className="text-lg font-bold text-black"
@@ -239,7 +241,7 @@ const CartPage = () => {
                           disabled={loading}
                           onClick={handleCheckout}
                         >
-                          {loading ? "Please wait..." : "Place Order"}
+                          {loading ? "Vui lòng đợi…" : "Đặt hàng"}
                         </Button>
                       </div>
                     </div>
@@ -247,25 +249,23 @@ const CartPage = () => {
                       <div className="bg-white rounded-md mt-5">
                         <Card>
                           <CardHeader>
-                            <CardTitle>Delivery Address</CardTitle>
+                            <CardTitle>Địa chỉ giao hàng</CardTitle>
                           </CardHeader>
                           <CardContent>
                             <RadioGroup
-                              defaultValue={addresses
-                                ?.find((addr) => addr.default)
-                                ?._id.toString()}
+                              defaultValue={
+                                addresses?.find((addr) => addr.default)?.id
+                              }
                             >
                               {addresses?.map((address) => (
                                 <div
-                                  key={address?._id}
+                                  key={address?.id}
                                   onClick={() => setSelectedAddress(address)}
-                                  className={`flex items-center space-x-2 mb-4 cursor-pointer ${selectedAddress?._id === address?._id && "text-shop_dark_green"}`}
+                                  className={`flex items-center space-x-2 mb-4 cursor-pointer ${selectedAddress?.id === address?.id && "text-shop_dark_green"}`}
                                 >
-                                  <RadioGroupItem
-                                    value={address?._id.toString()}
-                                  />
+                                  <RadioGroupItem value={address?.id} />
                                   <Label
-                                    htmlFor={`address-${address?._id}`}
+                                    htmlFor={`address-${address?.id}`}
                                     className="grid gap-1.5 flex-1"
                                   >
                                     <span className="font-semibold">
@@ -280,7 +280,7 @@ const CartPage = () => {
                               ))}
                             </RadioGroup>
                             <Button variant="outline" className="w-full mt-4">
-                              Add New Address
+                              Thêm địa chỉ mới
                             </Button>
                           </CardContent>
                         </Card>
@@ -291,7 +291,7 @@ const CartPage = () => {
                 {/* Order summary for mobile view */}
                 <div className="md:hidden fixed bottom-0 left-0 w-full bg-white pt-2">
                   <div className="bg-white p-4 rounded-lg border mx-4">
-                    <h2>Order Summary</h2>
+                    <h2>Tóm tắt đơn hàng</h2>
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
                         <span>SubTotal</span>

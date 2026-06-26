@@ -1,5 +1,5 @@
 "use client";
-import { Product } from "@/sanity.types";
+import type { ProductDTO } from "@/lib/types";
 import useStore from "@/store";
 import { Heart } from "lucide-react";
 import Link from "next/link";
@@ -11,20 +11,22 @@ const FavoriteButton = ({
   product,
 }: {
   showProduct?: boolean;
-  product?: Product | null | undefined;
+  product?: ProductDTO | null | undefined;
 }) => {
   const { favoriteProduct, addToFavorite } = useStore();
-  const [existingProduct, setExistingProduct] = useState<Product | null>(null);
+  const [existingProduct, setExistingProduct] = useState<ProductDTO | null>(
+    null
+  );
   useEffect(() => {
     const availableItem = favoriteProduct.find(
-      (item) => item?._id === product?._id
+      (item) => item?.id === product?.id
     );
     setExistingProduct(availableItem || null);
   }, [product, favoriteProduct]);
 
   const handleFavorite = (e: React.MouseEvent<HTMLSpanElement>) => {
     e.preventDefault();
-    if (product?._id) {
+    if (product?.id) {
       addToFavorite(product).then(() => {
         toast.success(
           existingProduct

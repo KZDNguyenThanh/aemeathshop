@@ -6,19 +6,37 @@
 
 @theme {
   --font-poppins: "Poppins", sans-serif;
-  --color-main-pink: #f59ac1;
-  --color-soft-pink: #fde8f2;
-  --color-deep-pink: #c9498b;
-  --color-shop_light_pink: var(--color-soft-pink);
-  --color-shop_dark_green: #9f2f72;
-  --color-shop_btn_dark_green: #b63680;
-  --color-shop_light_bg: #fff3f9;
-  --color-shop_light_green: var(--color-deep-pink);
-  --color-shop_orange: var(--color-main-pink);
+
+  /* ---------- Brand palette (pink / magenta) ---------- */
+  --color-brand: #b63680; /* primary action — buttons, active states */
+  --color-brand-dark: #9f2f72; /* hover / emphasis / headings */
+  --color-brand-deep: #c9498b; /* secondary deep pink */
+  --color-brand-accent: #f59ac1; /* accents / highlights */
+  --color-brand-soft: #fde8f2; /* soft tinted surfaces */
+  --color-brand-muted: #ffd1e5; /* muted accent */
+  --color-brand-bg: #fff3f9; /* lightest section background */
+  --color-brand-bg-alt: #fff0f7; /* alternate section background (deals) */
+
+  /* ---------- Neutrals ---------- */
   --color-darkColor: #151515;
   --color-lightColor: #52525b;
-  --color-lightOrange: #ffd1e5;
-  --color-deal-bg: #fff0f7;
+  --color-darkBlue: #334155; /* admin UI neutral — borders, labels */
+  --color-lightText: #6b7280; /* muted body text */
+  --color-lightBg: #fafafa; /* light surface / text on dark */
+  --color-darkRed: #b91c1c; /* destructive accent */
+
+  /* ---------- Deprecated aliases (kept so existing classes keep working) ---------- */
+  --color-main-pink: var(--color-brand-accent);
+  --color-soft-pink: var(--color-brand-soft);
+  --color-deep-pink: var(--color-brand-deep);
+  --color-lightOrange: var(--color-brand-muted);
+  --color-deal-bg: var(--color-brand-bg-alt);
+  --color-shop_light_pink: var(--color-brand-soft);
+  --color-shop_dark_green: var(--color-brand-dark);
+  --color-shop_btn_dark_green: var(--color-brand);
+  --color-shop_light_bg: var(--color-brand-bg);
+  --color-shop_light_green: var(--color-brand-deep);
+  --color-shop_orange: var(--color-brand-accent);
 }
 
 :root {

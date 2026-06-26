@@ -30,12 +30,12 @@ export default async function AdminDashboardPage() {
   ]);
 
   const stats = [
-    { label: "Products", value: productCount },
-    { label: "Orders", value: orderCount },
-    { label: "Users", value: userCount },
-    { label: "Pages", value: pageCount },
-    { label: "Pending Orders", value: pendingOrders },
-    { label: "Revenue", value: Number(revenue._sum.totalAmount || 0) },
+    { label: "Sản phẩm", value: productCount },
+    { label: "Đơn hàng", value: orderCount },
+    { label: "Người dùng", value: userCount },
+    { label: "Trang nội dung", value: pageCount },
+    { label: "Đơn chờ xử lý", value: pendingOrders },
+    { label: "Doanh thu", value: Number(revenue._sum.totalAmount || 0) },
   ];
 
   const latestOrders = await prisma.order.findMany({
@@ -68,10 +68,10 @@ export default async function AdminDashboardPage() {
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-darkColor">
-              Admin Dashboard
+              Bảng điều khiển
             </h1>
             <p className="mt-1 text-sm text-lightColor">
-              Quick overview of catalog, orders, and revenue performance.
+              Tổng quan nhanh về sản phẩm, đơn hàng và doanh thu.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -79,13 +79,13 @@ export default async function AdminDashboardPage() {
               href="/admin/orders"
               className="rounded-md border border-darkBlue/20 px-3 py-2 text-sm font-medium text-darkBlue hover:bg-darkBlue/5"
             >
-              Manage Orders
+              Quản lý đơn hàng
             </Link>
             <Link
               href="/admin/products"
               className="rounded-md border border-darkBlue/20 px-3 py-2 text-sm font-medium text-darkBlue hover:bg-darkBlue/5"
             >
-              Manage Products
+              Quản lý sản phẩm
             </Link>
           </div>
         </div>
@@ -100,7 +100,7 @@ export default async function AdminDashboardPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-0">
-              {item.label === "Revenue" ? (
+              {item.label === "Doanh thu" ? (
                 <PriceFormatter
                   amount={Number(item.value)}
                   className="text-2xl"
@@ -117,9 +117,9 @@ export default async function AdminDashboardPage() {
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle>Recent Orders</CardTitle>
+          <CardTitle>Đơn hàng gần đây</CardTitle>
           <CardDescription>
-            Latest 6 orders and their current lifecycle.
+            6 đơn hàng mới nhất và trạng thái hiện tại.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -142,13 +142,13 @@ export default async function AdminDashboardPage() {
                 </div>
                 <div>
                   <p className="text-xs uppercase tracking-wide text-lightColor">
-                    Amount
+                    Số tiền
                   </p>
                   <PriceFormatter amount={Number(order.totalAmount)} />
                 </div>
                 <div>
                   <p className="text-xs uppercase tracking-wide text-lightColor">
-                    OS
+                    Đơn
                   </p>
                   <span
                     className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${statusClassMap[order.status] || "bg-zinc-100 text-zinc-700"}`}
@@ -158,7 +158,7 @@ export default async function AdminDashboardPage() {
                 </div>
                 <div>
                   <p className="text-xs uppercase tracking-wide text-lightColor">
-                    PS
+                    Thanh toán
                   </p>
                   <span
                     className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${statusClassMap[order.paymentStatus] || "bg-zinc-100 text-zinc-700"}`}
@@ -174,7 +174,7 @@ export default async function AdminDashboardPage() {
           ))}
 
           {latestOrders.length === 0 ? (
-            <p className="text-sm text-lightColor">No recent orders yet.</p>
+            <p className="text-sm text-lightColor">Chưa có đơn hàng nào.</p>
           ) : null}
         </CardContent>
       </Card>

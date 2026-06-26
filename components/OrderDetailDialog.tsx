@@ -1,4 +1,4 @@
-import { MY_ORDERS_QUERYResult } from "@/sanity.types";
+import type { OrderDTO } from "@/lib/types";
 import React from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
 import { Button } from "./ui/button";
@@ -12,11 +12,11 @@ import {
   TableRow,
 } from "./ui/table";
 import Image from "next/image";
-import { urlFor } from "@/lib/data/image";
+import { getImageUrl } from "@/lib/image";
 import PriceFormatter from "./PriceFormatter";
 
 interface OrderDetailsDialogProps {
-  order: MY_ORDERS_QUERYResult[number] | null;
+  order: OrderDTO | null;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -31,33 +31,33 @@ const OrderDetailDialog: React.FC<OrderDetailsDialogProps> = ({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="!max-w-4xl max-h-[90vh] overflow-y-scroll">
         <DialogHeader>
-          <DialogTitle>Order Details - {order?.orderNumber}</DialogTitle>
+          <DialogTitle>Chi tiết đơn hàng - {order?.orderNumber}</DialogTitle>
         </DialogHeader>
         <div className="mt-4">
           <p>
-            <strong>Customer:</strong> {order.customerName}
+            <strong>Khách hàng:</strong> {order.customerName}
           </p>
           <p>
             <strong>Email:</strong> {order.email}
           </p>
           <p>
-            <strong>Date:</strong>{" "}
+            <strong>Ngày:</strong>{" "}
             {order.orderDate && new Date(order.orderDate).toLocaleDateString()}
           </p>
           <p>
-            <strong>Status:</strong>{" "}
+            <strong>Trạng thái:</strong>{" "}
             <span className="capitalize text-green-600 font-medium">
               {order.status}
             </span>
           </p>
           <p>
-            <strong>Invoice Number:</strong> {order?.invoice?.number}
+            <strong>Số hóa đơn:</strong> {order?.invoice?.number}
           </p>
           {order?.invoice && (
             <Button className="bg-transparent border text-darkColor/80 mt-2 hover:text-darkColor hover:border-darkColor hover:bg-darkColor/10 hoverEffect ">
               {order?.invoice?.hosted_invoice_url && (
                 <Link href={order?.invoice?.hosted_invoice_url} target="_blank">
-                  Download Invoice
+                  Tải hóa đơn
                 </Link>
               )}
             </Button>
@@ -66,9 +66,9 @@ const OrderDetailDialog: React.FC<OrderDetailsDialogProps> = ({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Product</TableHead>
-              <TableHead>Quantity</TableHead>
-              <TableHead>Price</TableHead>
+              <TableHead>Sản phẩm</TableHead>
+              <TableHead>Số lượng</TableHead>
+              <TableHead>Giá</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -77,7 +77,7 @@ const OrderDetailDialog: React.FC<OrderDetailsDialogProps> = ({
                 <TableCell className="flex items-center gap-2">
                   {product?.product?.images && (
                     <Image
-                      src={urlFor(product?.product?.images[0]).url()}
+                      src={getImageUrl(product?.product?.images[0])}
                       alt="productImage"
                       width={50}
                       height={50}
@@ -102,7 +102,7 @@ const OrderDetailDialog: React.FC<OrderDetailsDialogProps> = ({
           <div className="w-44 flex flex-col gap-1">
             {order?.amountDiscount !== 0 && (
               <div className="w-full flex items-center justify-between">
-                <strong>Discount: </strong>
+                <strong>Giảm giá: </strong>
                 <PriceFormatter
                   amount={order?.amountDiscount}
                   className="text-black font-bold"
@@ -111,7 +111,7 @@ const OrderDetailDialog: React.FC<OrderDetailsDialogProps> = ({
             )}
             {order?.amountDiscount !== 0 && (
               <div className="w-full flex items-center justify-between">
-                <strong>Subtotal: </strong>
+                <strong>Tạm tính: </strong>
                 <PriceFormatter
                   amount={
                     (order?.totalPrice as number) +
@@ -122,7 +122,7 @@ const OrderDetailDialog: React.FC<OrderDetailsDialogProps> = ({
               </div>
             )}
             <div className="w-full flex items-center justify-between">
-              <strong>Total: </strong>
+              <strong>Tổng cộng: </strong>
               <PriceFormatter
                 amount={order?.totalPrice}
                 className="text-black font-bold"

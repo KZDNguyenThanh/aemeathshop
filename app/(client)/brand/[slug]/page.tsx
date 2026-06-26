@@ -11,7 +11,7 @@ const BrandPage = async ({ params }: { params: Promise<{ slug: string }> }) => {
     getProductsByBrandSlug(slug),
     getAllBrands(),
   ]);
-  const selectedBrand = brands.find((brand) => brand.slug?.current === slug);
+  const selectedBrand = brands.find((brand) => brand.slug === slug);
 
   return (
     <Container className="my-8 lg:my-10">
@@ -23,7 +23,7 @@ const BrandPage = async ({ params }: { params: Promise<{ slug: string }> }) => {
       {products?.length ? (
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
           {products.map((product) => (
-            <ProductCard key={product?._id} product={product} />
+            <ProductCard key={product?.id} product={product} />
           ))}
         </div>
       ) : (
